@@ -28,6 +28,8 @@ uniform vec2 cum_scale;
 uniform float cum_transparency;
 uniform int cum_amount;
 uniform vec4 cum_color : hint_color;
+uniform float form_shading_strength : hint_range(0.0, 0.30) = 0.12;
+uniform float form_highlight_strength : hint_range(0.0, 0.12) = 0.045;
 
 varying vec2 UV_pattern;
 
@@ -74,7 +76,17 @@ void fragment() {
 		}
 	}
 
-	ALBEDO = albedo.rgb * albedo_tex.rgb;
+	// Add a subtle cylindrical light gradient to the character-part UVs.
+	// This gives the flat, rigged body meshes a little more form without
+	// changing their geometry, UV layout, palette, or alpha handling.
+	float widthPosition = clamp(abs(base_uv.x - 0.5) * 2.0, 0.0, 1.0);
+	float sideFalloff = smoothstep(0.15, 0.98, widthPosition);
+	float centerBand = 1.0 - smoothstep(0.08, 0.72, widthPosition);
+	float verticalFade = smoothstep(0.02, 0.18, base_uv.y) * (1.0 - smoothstep(0.82, 0.98, base_uv.y));
+	float formLighting = 1.0 - sideFalloff * form_shading_strength;
+	formLighting += centerBand * verticalFade * form_highlight_strength;
+
+	ALBEDO = albedo.rgb * albedo_tex.rgb * formLighting;
 	ALPHA = albedo.a * albedo_tex.a;// * pattern_color.a;
 }
 "
