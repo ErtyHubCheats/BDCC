@@ -11,6 +11,8 @@ export(Texture) var customAlbedo = null
 export(bool) var showCumLayer = true
 export(Vector2) var cumLayerScale = Vector2(1.0, 1.0)
 export(String) var custonSkinVariant = ""
+export(float, 0.0, 0.30) var formShadingStrength = 0.12
+export(float, 0.0, 0.12) var formHighlightStrength = 0.045
 var partRef
 var fancyMaterial
 var defaultOverlay = preload("res://Player/Player3D/Skins/defaultoverlay.png")
@@ -48,6 +50,8 @@ func _ready():
 	
 	
 	fancyMaterial = materialWithSkin.duplicate()
+	fancyMaterial.set_shader_param("form_shading_strength", formShadingStrength)
+	fancyMaterial.set_shader_param("form_highlight_strength", formHighlightStrength)
 	if(customSkinPattern == null):
 		fancyMaterial.set_shader_param("pattern_start", pattern_start / 2048.0 * 256.0)
 		fancyMaterial.set_shader_param("pattern_size", pattern_size / 2048.0 * 256.0)
